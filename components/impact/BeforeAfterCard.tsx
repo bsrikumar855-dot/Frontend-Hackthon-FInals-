@@ -1,7 +1,7 @@
 "use client";
 
-import * as React from "react";
 import Image from "next/image";
+import { ArrowRight } from "lucide-react";
 import { Card } from "../ui/Card";
 import { Badge } from "../ui/Badge";
 import { Heading } from "../ui/Heading";
@@ -42,46 +42,44 @@ export function BeforeAfterCard({
   }
 
   const ImagePlaceholder = ({ caption }: { caption: string }) => (
-    <div className="flex h-36 items-center justify-center rounded-lg bg-zinc-100 text-xs text-muted font-medium text-center px-2">
+    <div className="flex h-40 items-center justify-center rounded-xl border border-zinc-200/70 bg-gradient-to-br from-zinc-50 to-white px-4 text-center text-xs font-semibold text-muted">
       {caption}
     </div>
   );
 
   return (
-    <Card className="overflow-hidden p-5">
-      {label && (
-        <Heading level={4} className="mb-4 text-sm font-bold">
-          {label}
-        </Heading>
-      )}
-      <div className="grid grid-cols-2 gap-3">
-        {/* Before */}
+    <Card className="overflow-hidden p-5 sm:p-6">
+      {label && <Heading level={4} className="mb-5 text-sm font-bold">{label}</Heading>}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_auto_1fr] sm:items-center">
         <div>
-          <div className="relative h-36 w-full overflow-hidden rounded-lg bg-zinc-100">
+          <div className="relative h-40 w-full overflow-hidden rounded-xl bg-zinc-100">
             {beforeImageUrl ? (
               <Image src={beforeImageUrl} alt="Before crisis response" fill className="object-cover" />
             ) : (
-              <ImagePlaceholder caption="Before" />
+              <ImagePlaceholder caption="Situation before relief reached the area" />
             )}
           </div>
-          <div className="flex items-center gap-1.5 mt-2">
-            <Badge variant="urgent" className="text-[9px] px-1.5 py-0.5">Before</Badge>
-            <Text variant="caption" muted className="text-[11px]">{beforeCaption}</Text>
+          <div className="mt-3 flex items-center gap-2">
+            <Badge variant="urgent" className="px-2 py-0.5 text-[9px]">Before</Badge>
+            <Text variant="caption" muted className="text-[11px] leading-snug">{beforeCaption}</Text>
           </div>
         </div>
 
-        {/* After */}
+        <div className="hidden h-9 w-9 items-center justify-center rounded-full border border-zinc-200 bg-white text-muted shadow-sm sm:flex" aria-hidden="true">
+          <ArrowRight className="h-4 w-4" />
+        </div>
+
         <div>
-          <div className="relative h-36 w-full overflow-hidden rounded-lg bg-zinc-100">
+          <div className="relative h-40 w-full overflow-hidden rounded-xl bg-zinc-100">
             {afterImageUrl ? (
               <Image src={afterImageUrl} alt="After crisis response" fill className="object-cover" />
             ) : (
-              <ImagePlaceholder caption="After" />
+              <ImagePlaceholder caption="Progress after verified aid delivery" />
             )}
           </div>
-          <div className="flex items-center gap-1.5 mt-2">
-            <Badge variant="trust" className="text-[9px] px-1.5 py-0.5">After</Badge>
-            <Text variant="caption" muted className="text-[11px]">{afterCaption}</Text>
+          <div className="mt-3 flex items-center gap-2">
+            <Badge variant="trust" className="px-2 py-0.5 text-[9px]">After</Badge>
+            <Text variant="caption" muted className="text-[11px] leading-snug">{afterCaption}</Text>
           </div>
         </div>
       </div>

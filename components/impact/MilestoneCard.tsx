@@ -1,6 +1,6 @@
 "use client";
 
-import * as React from "react";
+import { CheckCircle2, Clock3 } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Card } from "../ui/Card";
 import { Badge } from "../ui/Badge";
@@ -27,7 +27,7 @@ export function MilestoneCard({
 
   if (loading) {
     return (
-      <Card className="p-5 flex gap-4 items-start">
+      <Card className="p-5 flex gap-4 items-start min-h-[132px]">
         <Skeleton className="w-10 h-10 rounded-full shrink-0" />
         <div className="flex-1 space-y-2">
           <Skeleton className="h-3 w-20" />
@@ -38,6 +38,8 @@ export function MilestoneCard({
     );
   }
 
+  const StatusIcon = achieved ? CheckCircle2 : Clock3;
+
   return (
     <motion.div
       initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 12 }}
@@ -46,29 +48,18 @@ export function MilestoneCard({
       viewport={{ once: true, margin: "-40px" }}
     >
       <Card className={`p-5 flex gap-4 items-start border ${achieved ? "border-trust/25 bg-trust/[0.02]" : "border-zinc-200/80"}`}>
-        {/* Status icon */}
-        <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 text-lg select-none ${achieved ? "bg-trust/10 border-2 border-trust/25" : "bg-zinc-100 border-2 border-zinc-200"}`}>
-          {achieved ? "✅" : "⏳"}
+        <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 border-2 ${achieved ? "bg-trust/10 border-trust/25 text-trust" : "bg-zinc-100 border-zinc-200 text-muted"}`} aria-hidden="true">
+          <StatusIcon className="h-5 w-5" />
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-1.5 flex-wrap">
             <Badge variant={achieved ? "trust" : "secondary"} className="text-[9px]">
               {achieved ? "Achieved" : "Pending"}
             </Badge>
-            {achievedOn && (
-              <Text variant="caption" muted className="text-[11px]">
-                {achievedOn}
-              </Text>
-            )}
+            {achievedOn && <Text variant="caption" muted className="text-[11px]">{achievedOn}</Text>}
           </div>
-          <Heading level={4} className="mb-1 text-sm font-bold leading-snug">
-            {milestone}
-          </Heading>
-          {description && (
-            <Text muted className="text-xs leading-relaxed">
-              {description}
-            </Text>
-          )}
+          <Heading level={4} className="mb-1 text-sm font-bold leading-snug">{milestone}</Heading>
+          {description && <Text muted className="text-xs leading-relaxed">{description}</Text>}
         </div>
       </Card>
     </motion.div>

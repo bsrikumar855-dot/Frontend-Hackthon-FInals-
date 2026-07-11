@@ -9,8 +9,8 @@ export function Card({ className, hoverable = false, ...props }: CardProps) {
   return (
     <div
       className={cn(
-        "bg-surface border border-zinc-200/80 rounded-card shadow-sm overflow-hidden transition-all duration-200",
-        hoverable && "hover:shadow-md hover:border-zinc-300",
+        "bg-surface border border-zinc-200/70 rounded-card shadow-[0_1px_2px_rgba(24,24,27,0.04),0_12px_32px_rgba(24,24,27,0.04)] overflow-hidden transition-[border-color,box-shadow,transform,background-color] duration-200 ease-out",
+        hoverable && "hover:-translate-y-0.5 hover:border-zinc-300/90 hover:shadow-[0_10px_28px_rgba(24,24,27,0.08)]",
         className
       )}
       {...props}

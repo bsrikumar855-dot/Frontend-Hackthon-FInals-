@@ -1,9 +1,9 @@
 import Link from "next/link";
+import { Check } from "lucide-react";
 import { Card } from "../ui/Card";
 import { Heading } from "../ui/Heading";
 import { Text } from "../ui/Text";
 import { Badge } from "../ui/Badge";
-import { Button } from "../ui/Button";
 import { Divider } from "../ui/Divider";
 import { formatCurrency, formatDate } from "../../lib/utils";
 
@@ -16,6 +16,9 @@ export interface DonationReceiptProps {
   date?: string;
 }
 
+const impactLinkClass =
+  "inline-flex min-h-[48px] w-full items-center justify-center rounded-pill bg-ongoing px-6 text-base font-semibold tracking-wide text-white shadow-[0_12px_28px_rgba(14,165,233,0.22)] transition-[background-color,box-shadow,transform] hover:-translate-y-0.5 hover:bg-ongoing/90 hover:shadow-[0_16px_34px_rgba(14,165,233,0.26)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ongoing focus-visible:ring-offset-2";
+
 export function DonationReceipt({
   crisisId,
   crisisTitle,
@@ -25,35 +28,22 @@ export function DonationReceipt({
   date,
 }: DonationReceiptProps) {
   return (
-    <Card className="p-6 sm:p-8 text-center border border-trust/20 bg-trust/[0.02]">
-      {/* Green Checkmark — mimics UPI confirmation screens */}
-      <div className="flex justify-center mb-6">
-        <div className="w-20 h-20 rounded-full bg-trust/10 border-4 border-trust/20 flex items-center justify-center">
-          <svg
-            className="w-10 h-10 text-trust"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            strokeWidth={2.5}
-            aria-hidden="true"
-          >
-            <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-          </svg>
+    <Card className="p-6 sm:p-8 text-center border border-trust/20 bg-gradient-to-b from-trust/10 via-white to-white shadow-[0_18px_48px_rgba(16,185,129,0.10)]">
+      <div className="flex justify-center mb-6" aria-hidden="true">
+        <div className="w-20 h-20 rounded-full bg-white border-4 border-trust/20 flex items-center justify-center shadow-[0_16px_36px_rgba(16,185,129,0.18)]">
+          <Check className="h-10 w-10 text-trust" strokeWidth={2.5} />
         </div>
       </div>
 
-      <Badge variant="trust" className="mb-4 mx-auto">
-        Payment Confirmed
-      </Badge>
+      <Badge variant="trust" className="mb-4 mx-auto">Your support is confirmed</Badge>
 
-      <Heading level={2} className="mb-1 text-text">
-        Thank you{donorName ? `, ${donorName.split(" ")[0]}` : ""}!
+      <Heading level={1} className="mb-1 text-text">
+        Thank you{donorName ? `, ${donorName.split(" ")[0]}` : ""}
       </Heading>
       <Text muted className="mb-6 text-sm">
-        Your contribution is already making a difference.
+        Your support is already part of the response. The next step is seeing where it goes.
       </Text>
 
-      {/* Receipt Detail Box */}
       <div className="bg-white border border-zinc-200/80 rounded-card p-4 mb-6 text-left space-y-3">
         {crisisTitle && (
           <div className="flex justify-between items-start gap-4">
@@ -90,17 +80,16 @@ export function DonationReceipt({
         )}
       </div>
 
-      <Text variant="caption" muted className="mb-6 block">
-        An 80G tax deduction receipt will be emailed to you within 7 business days.
+      <Text variant="caption" muted className="mb-6 block leading-relaxed">
+        In a production payment flow, the tax receipt would be sent after confirmation. For this demo, your impact trail is ready now.
       </Text>
 
       {crisisId && (
-        <Link href={`/crisis/${crisisId}/impact`}>
-          <Button variant="primary" size="lg" className="w-full">
-            See Your Impact Updates →
-          </Button>
+        <Link href={`/crisis/${crisisId}/impact`} className={impactLinkClass}>
+          See what your support helps next
         </Link>
       )}
     </Card>
   );
 }
+

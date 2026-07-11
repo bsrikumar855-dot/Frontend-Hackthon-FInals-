@@ -13,13 +13,13 @@ export function UrgencyBadge({ tier, className }: UrgencyBadgeProps) {
   };
 
   const labelMap = {
-    critical: "⚠️ Critical",
-    urgent: "⚡ Urgent",
-    ongoing: "⏳ Ongoing",
+    critical: "Critical",
+    urgent: "Urgent",
+    ongoing: "Ongoing",
   };
 
   return (
-    <Badge variant={variantMap[tier]} className={className}>
+    <Badge variant={variantMap[tier]} className={className} aria-label={`${labelMap[tier]} urgency`}>
       {labelMap[tier]}
     </Badge>
   );

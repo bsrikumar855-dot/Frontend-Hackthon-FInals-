@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { AlertCircle, ArrowLeft, ShieldCheck } from "lucide-react";
 import { PageWrapper } from "@/components/layout/PageWrapper";
 import { ThemeWrapper } from "@/components/layout/ThemeWrapper";
 import { Container } from "@/components/ui/Container";
@@ -38,19 +39,33 @@ export default function DonatePage({ params }: { params: { id: string } }) {
   const [processing, setProcessing] = useState(false);
   const [paymentFailed, setPaymentFailed] = useState(false);
   const [txnId, setTxnId] = useState("");
+  const errorRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const found = mockCrises.find((c) => c.id === params.id);
     if (found) setCrisis(found);
   }, [params.id]);
 
+  useEffect(() => {
+    if (paymentFailed) errorRef.current?.focus();
+  }, [paymentFailed]);
+
   const finalAmount = customAmount ? parseInt(customAmount, 10) : selectedAmount;
-  const isAmountValid = finalAmount > 0 && !isNaN(finalAmount);
-  const isStep2Valid = name.trim().length > 1 && phone.trim().length >= 10;
+  const isAmountValid = finalAmount >= 50 && !Number.isNaN(finalAmount);
+  const isUpiValid = paymentMethod !== "upi" || upiId.trim().length === 0 || /^[\w.-]+@[\w.-]+$/.test(upiId.trim());
+  const isStep2Valid = name.trim().length > 1 && phone.trim().length === 10 && isUpiValid;
+
+  const reassurance = useMemo(() => {
+    if (!isAmountValid) return "Minimum contribution is Rs 50.";
+    if (finalAmount < 500) return "A small gift can help move essentials into a relief kit.";
+    if (finalAmount < 2500) return "This can support food, water, or hygiene supplies for a family.";
+    return "This can help relief teams cover larger shelter, transport, and local logistics needs.";
+  }, [finalAmount, isAmountValid]);
 
   function handlePresetSelect(amount: number) {
     setSelectedAmount(amount);
     setCustomAmount("");
+    setPaymentFailed(false);
   }
 
   function goToStep2() {
@@ -61,9 +76,8 @@ export default function DonatePage({ params }: { params: { id: string } }) {
     if (!isStep2Valid) return;
     setProcessing(true);
     setPaymentFailed(false);
-    await new Promise((r) => setTimeout(r, 1800)); // simulate network
+    await new Promise((r) => setTimeout(r, 1200));
 
-    // 10% random failure per spec
     if (Math.random() < 0.1) {
       setProcessing(false);
       setPaymentFailed(true);
@@ -79,108 +93,92 @@ export default function DonatePage({ params }: { params: { id: string } }) {
     <ThemeWrapper>
       <PageWrapper>
         <Section size="md">
-          <Container className="max-w-lg">
-            {/* Back link */}
+          <Container className="max-w-xl fade-up-soft">
             {step < 3 && (
               <Link
                 href={crisis ? `/crisis/${crisis.id}` : "/"}
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-text transition-colors mb-6 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ongoing rounded-sm"
+                className="mb-6 inline-flex items-center gap-1.5 rounded-sm text-sm font-semibold text-muted transition-colors hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ongoing"
               >
-                <span className="group-hover:-translate-x-0.5 transition-transform duration-150">←</span>
-                Back to Crisis
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                Back to crisis
               </Link>
             )}
 
-            {/* Header */}
             {step < 3 && (
-              <>
-                <Heading level={2} className="mb-1">
-                  Support this Crisis
-                </Heading>
+              <header className="mb-6">
+                <Heading level={1} className="mb-2">Give with clarity</Heading>
                 {crisis && (
-                  <Text muted className="mb-4 text-sm truncate">
-                    📍 {crisis.location} — {crisis.title}
+                  <Text muted className="leading-relaxed">
+                    Your support for <span className="font-semibold text-text">{crisis.title}</span> is linked to a receipt and impact trail.
                   </Text>
                 )}
-              </>
+              </header>
             )}
 
-            {/* Step Progress tracker */}
-            {step < 3 && <DonationProgress currentStep={step} />}
+            {step < 3 && (
+              <div className="mb-6 rounded-card border border-trust/15 bg-gradient-to-br from-trust/10 to-white p-4 shadow-sm">
+                <div className="flex gap-3">
+                  <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-trust" aria-hidden="true" />
+                  <Text variant="caption" className="block leading-relaxed text-text">
+                    UPI-first payment, calm confirmation, and a clear path back to verified field updates.
+                  </Text>
+                </div>
+              </div>
+            )}
 
+            {step < 3 && <DonationProgress currentStep={step} />}
             <Divider className={step < 3 ? "mb-8" : "hidden"} />
 
-            {/* ── STEP 1: Amount ─────────────────────── */}
             {step === 1 && (
               <div className="space-y-6">
                 <DonationAmountSelector
                   selectedAmount={selectedAmount}
                   customAmount={customAmount}
                   onPresetSelect={handlePresetSelect}
-                  onCustomAmountChange={setCustomAmount}
+                  onCustomAmountChange={(value) => { setCustomAmount(value); setPaymentFailed(false); }}
                 />
 
-                {isAmountValid && (
-                  <div className="p-4 bg-ongoing/5 border border-ongoing/15 rounded-xl">
-                    <Text variant="caption" className="text-ongoing font-bold">
-                      Your contribution: {formatCurrency(finalAmount)}
-                    </Text>
-                  </div>
-                )}
+                <div className={`rounded-xl border p-4 ${isAmountValid ? "border-ongoing/15 bg-ongoing/5" : "border-urgent/20 bg-urgent/5"}`}>
+                  <Text variant="caption" className={`block font-bold ${isAmountValid ? "text-ongoing" : "text-urgent"}`}>
+                    {isAmountValid ? `Your contribution: ${formatCurrency(finalAmount)}` : "Choose an amount of Rs 50 or more"}
+                  </Text>
+                  <Text variant="caption" muted className="mt-1 block leading-relaxed">
+                    {reassurance}
+                  </Text>
+                </div>
 
-                <Button
-                  variant="primary"
-                  size="lg"
-                  className="w-full"
-                  disabled={!isAmountValid}
-                  onClick={goToStep2}
-                >
-                  Continue →
+                <Button variant="primary" size="lg" className="w-full" disabled={!isAmountValid} onClick={goToStep2}>
+                  Continue securely
                 </Button>
-
-                <Text variant="caption" muted className="text-center block">
-                  Secure · 80G Eligible · FCRA Compliant
-                </Text>
               </div>
             )}
 
-            {/* ── STEP 2: Payment ────────────────────── */}
             {step === 2 && (
               <div className="space-y-5">
-                {/* Donation summary at top */}
-                <DonationSummary
-                  crisisTitle={crisis?.title}
-                  amount={finalAmount}
-                />
+                <DonationSummary crisisTitle={crisis?.title} amount={finalAmount} />
 
-                {/* Payment method */}
-                <div>
-                  <span className="text-[11px] font-bold text-muted uppercase tracking-wider block mb-3 select-none">
-                    Payment Method
-                  </span>
+                <section aria-labelledby="payment-method-heading">
+                  <Heading id="payment-method-heading" level={3} className="mb-3 text-[16px]">Choose how you would like to give</Heading>
                   <div className="space-y-3" role="radiogroup" aria-label="Select payment method">
-                    {(["upi", "card", "netbanking"] as PaymentMethod[]).map((m) => (
+                    {(["upi", "card", "netbanking"] as PaymentMethod[]).map((method) => (
                       <PaymentMethodCard
-                        key={m}
-                        method={m}
-                        selected={paymentMethod === m}
-                        onSelect={setPaymentMethod}
+                        key={method}
+                        method={method}
+                        selected={paymentMethod === method}
+                        onSelect={(next) => { setPaymentMethod(next); setPaymentFailed(false); }}
                         disabled={processing}
                       />
                     ))}
                   </div>
-                </div>
+                </section>
 
                 <Divider />
 
-                {/* Donor details */}
-                <div className="space-y-3">
-                  <span className="text-[11px] font-bold text-muted uppercase tracking-wider block select-none">
-                    Your Details
-                  </span>
+                <section className="space-y-3" aria-labelledby="donor-details-heading">
+                  <Heading id="donor-details-heading" level={3} className="text-[16px]">Receipt details</Heading>
                   <div>
-                    <label htmlFor="donor-name" className="block text-sm font-semibold text-text mb-1.5">
-                      Full Name <span className="text-urgent">*</span>
+                    <label htmlFor="donor-name" className="mb-1.5 block text-sm font-semibold text-text">
+                      Full name <span className="text-urgent">*</span>
                     </label>
                     <input
                       id="donor-name"
@@ -188,32 +186,35 @@ export default function DonatePage({ params }: { params: { id: string } }) {
                       autoComplete="name"
                       placeholder="Priya Rajagopal"
                       value={name}
-                      onChange={(e) => setName(e.target.value)}
+                      onChange={(e) => { setName(e.target.value); setPaymentFailed(false); }}
                       disabled={processing}
-                      className="w-full h-11 px-3.5 text-sm bg-surface border border-zinc-200 rounded-xl focus-visible:border-ongoing focus-visible:ring-1 focus-visible:ring-ongoing placeholder:text-zinc-400 disabled:opacity-50"
+                      className="h-11 w-full rounded-xl border border-zinc-200 bg-surface px-3.5 text-sm placeholder:text-zinc-400 disabled:opacity-50 focus-visible:border-ongoing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ongoing/30"
                     />
                   </div>
 
                   <div>
-                    <label htmlFor="donor-phone" className="block text-sm font-semibold text-text mb-1.5">
-                      Phone Number <span className="text-urgent">*</span>
+                    <label htmlFor="donor-phone" className="mb-1.5 block text-sm font-semibold text-text">
+                      Mobile number <span className="text-urgent">*</span>
                     </label>
                     <input
                       id="donor-phone"
                       type="tel"
+                      inputMode="numeric"
                       autoComplete="tel"
                       placeholder="9876543210"
                       value={phone}
-                      onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").slice(0, 10))}
+                      onChange={(e) => { setPhone(e.target.value.replace(/\D/g, "").slice(0, 10)); setPaymentFailed(false); }}
                       disabled={processing}
-                      className="w-full h-11 px-3.5 text-sm bg-surface border border-zinc-200 rounded-xl focus-visible:border-ongoing focus-visible:ring-1 focus-visible:ring-ongoing placeholder:text-zinc-400 disabled:opacity-50"
+                      aria-describedby="phone-help"
+                      className="h-11 w-full rounded-xl border border-zinc-200 bg-surface px-3.5 text-sm placeholder:text-zinc-400 disabled:opacity-50 focus-visible:border-ongoing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ongoing/30"
                     />
+                    <Text id="phone-help" variant="caption" muted className="mt-1 block">Used only to prepare the receipt in this demo.</Text>
                   </div>
 
                   {paymentMethod === "upi" && (
                     <div>
-                      <label htmlFor="upi-id" className="block text-sm font-semibold text-text mb-1.5">
-                        UPI ID
+                      <label htmlFor="upi-id" className="mb-1.5 block text-sm font-semibold text-text">
+                        UPI ID <span className="text-muted font-normal">optional</span>
                       </label>
                       <input
                         id="upi-id"
@@ -221,35 +222,45 @@ export default function DonatePage({ params }: { params: { id: string } }) {
                         autoComplete="off"
                         placeholder="yourname@upi"
                         value={upiId}
-                        onChange={(e) => setUpiId(e.target.value)}
+                        onChange={(e) => { setUpiId(e.target.value); setPaymentFailed(false); }}
                         disabled={processing}
-                        className="w-full h-11 px-3.5 text-sm bg-surface border border-zinc-200 rounded-xl focus-visible:border-ongoing focus-visible:ring-1 focus-visible:ring-ongoing placeholder:text-zinc-400 disabled:opacity-50"
+                        aria-invalid={!isUpiValid}
+                        className="h-11 w-full rounded-xl border border-zinc-200 bg-surface px-3.5 text-sm placeholder:text-zinc-400 disabled:opacity-50 focus-visible:border-ongoing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ongoing/30"
                       />
+                      {!isUpiValid && (
+                        <Text variant="caption" className="mt-1 block text-urgent">Enter a valid UPI ID like name@upi, or leave it blank for mock payment.</Text>
+                      )}
                     </div>
                   )}
-                </div>
+                </section>
 
-                {/* Error state */}
                 {paymentFailed && (
-                  <div className="p-4 bg-urgent/5 border border-urgent/20 rounded-xl" role="alert">
-                    <Text variant="caption" className="text-urgent font-bold">
-                      ⚠️ Payment failed — please check your details and try again.
-                    </Text>
+                  <div
+                    ref={errorRef}
+                    tabIndex={-1}
+                    className="rounded-xl border border-urgent/20 bg-urgent/5 p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-urgent"
+                    role="alert"
+                  >
+                    <div className="flex gap-3">
+                      <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-urgent" aria-hidden="true" />
+                      <div>
+                        <Text variant="caption" className="block font-bold text-urgent">We could not confirm the payment yet.</Text>
+                        <Text variant="caption" muted className="mt-1 block leading-relaxed">
+                          No amount was deducted in this demo. Your details are still here, so you can retry calmly.
+                        </Text>
+                      </div>
+                    </div>
                   </div>
                 )}
 
-                <Button
-                  variant="primary"
-                  size="lg"
-                  className="w-full"
-                  disabled={!isStep2Valid || processing}
-                  onClick={handleSubmitPayment}
-                >
+                <Button variant="primary" size="lg" className="w-full" disabled={!isStep2Valid || processing} onClick={handleSubmitPayment}>
                   {processing ? (
-                    <span className="flex items-center gap-2 justify-center">
+                    <span className="flex items-center justify-center gap-2">
                       <Spinner size="sm" />
-                      Processing…
+                      Confirming securely
                     </span>
+                  ) : paymentFailed ? (
+                    `Retry ${formatCurrency(finalAmount)}`
                   ) : (
                     `Pay ${formatCurrency(finalAmount)}`
                   )}
@@ -258,14 +269,13 @@ export default function DonatePage({ params }: { params: { id: string } }) {
                 <button
                   type="button"
                   onClick={() => { setStep(1); setPaymentFailed(false); }}
-                  className="w-full text-center text-xs text-muted hover:text-text transition-colors py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ongoing rounded"
+                  className="w-full rounded py-2 text-center text-xs font-semibold text-muted transition-colors hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ongoing"
                 >
-                  ← Change amount
+                  Adjust amount
                 </button>
               </div>
             )}
 
-            {/* ── STEP 3: Receipt ────────────────────── */}
             {step === 3 && (
               <DonationReceipt
                 crisisId={params.id}
@@ -282,3 +292,4 @@ export default function DonatePage({ params }: { params: { id: string } }) {
     </ThemeWrapper>
   );
 }
+

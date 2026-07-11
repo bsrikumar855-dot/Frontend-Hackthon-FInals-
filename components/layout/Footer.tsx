@@ -9,20 +9,20 @@ export function Footer() {
         <div className="flex flex-col items-center justify-between gap-6 md:flex-row md:gap-4">
           <div className="flex flex-col items-center gap-1.5 md:items-start">
             <div className="flex items-center gap-2">
-              <span className="text-[18px] font-bold text-ongoing select-none">விடியல்</span>
-              <span className="text-[10px] font-bold text-muted uppercase tracking-[0.15em] select-none">Vidiyal</span>
+              <span className="text-[18px] font-bold text-ongoing select-none">&#2997;&#3007;&#2975;&#3007;&#2991;&#2994;&#3021;</span>
+              <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-muted select-none">Vidiyal</span>
             </div>
             <Text variant="caption" muted className="text-center md:text-left">
-              India's direct disaster response and verified NGO alliance platform.
+              A calm path from emergency response to verified impact.
             </Text>
           </div>
-          
-          <div className="flex flex-col items-center gap-1 md:items-end text-center md:text-right">
+
+          <div className="flex flex-col items-center gap-1 text-center md:items-end md:text-right">
             <Text variant="caption" muted>
-              &copy; {new Date().getFullYear()} Vidiyal. All donations qualify for 80G tax benefits.
+              &copy; {new Date().getFullYear()} Vidiyal. Built for transparent emergency giving.
             </Text>
             <Text variant="caption" muted className="text-[11px]">
-              NGO partners possess valid FCRA permits and Section 12A/80G registrations.
+              Mock 80G/FCRA trust signals shown for hackathon demonstration.
             </Text>
           </div>
         </div>

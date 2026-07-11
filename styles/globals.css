@@ -66,3 +66,24 @@
     transition-delay: 0s !important;
   }
 }
+
+@layer utilities {
+  .fade-up-soft {
+    animation: fade-up-soft 420ms ease-out both;
+  }
+
+  .premium-panel {
+    @apply border border-zinc-200/70 bg-white/85 shadow-[0_1px_2px_rgba(24,24,27,0.04),0_18px_42px_rgba(24,24,27,0.06)] backdrop-blur-sm;
+  }
+}
+
+@keyframes fade-up-soft {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

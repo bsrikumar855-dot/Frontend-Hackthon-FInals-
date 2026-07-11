@@ -22,13 +22,11 @@ export function DonationAmountSelector({
   return (
     <div className="space-y-4">
       <span className="text-[11px] font-bold text-muted uppercase tracking-wider block mb-1.5 select-none">
-        Select Contribution Amount
+        Select contribution amount
       </span>
 
-      {/* Preset Amount Grid */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {presets.map((amount) => {
-          // Preset is active if selectedAmount matches AND customAmount is empty
           const isActive = selectedAmount === amount && !customAmount;
           return (
             <button
@@ -36,22 +34,22 @@ export function DonationAmountSelector({
               type="button"
               disabled={disabled}
               onClick={() => onPresetSelect(amount)}
-              className={`h-12 text-[15px] font-bold rounded-xl border transition-all select-none cursor-pointer flex items-center justify-center min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ongoing focus-visible:ring-offset-2 ${
+              aria-pressed={isActive}
+              className={`h-12 text-[15px] font-bold rounded-xl border transition-colors select-none cursor-pointer flex items-center justify-center min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ongoing focus-visible:ring-offset-2 ${
                 isActive
                   ? "bg-ongoing/5 text-ongoing border-ongoing ring-1 ring-ongoing font-extrabold"
                   : "bg-surface text-text border-zinc-200 hover:bg-zinc-50 active:bg-zinc-100"
               } disabled:opacity-50 disabled:pointer-events-none`}
             >
-              ₹{amount}
+              Rs {amount}
             </button>
           );
         })}
       </div>
 
-      {/* Custom Amount Entry */}
       <div className="relative">
         <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 select-none">
-          <span className="text-zinc-500 font-bold text-lg">₹</span>
+          <span className="text-zinc-500 font-bold text-sm">Rs</span>
         </div>
         <input
           type="text"
@@ -60,11 +58,9 @@ export function DonationAmountSelector({
           disabled={disabled}
           placeholder="Enter other amount"
           value={customAmount}
-          onChange={(e) => {
-            const numValue = e.target.value.replace(/[^0-9]/g, "");
-            onCustomAmountChange(numValue);
-          }}
-          className="w-full h-12 pl-9 pr-4 text-[15px] font-semibold bg-surface border border-zinc-200 rounded-xl focus-visible:ring-ongoing placeholder:text-zinc-400"
+          onChange={(e) => onCustomAmountChange(e.target.value.replace(/[^0-9]/g, ""))}
+          aria-label="Enter custom donation amount"
+          className="w-full h-12 pl-11 pr-4 text-[15px] font-semibold bg-surface border border-zinc-200 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ongoing/30 focus-visible:border-ongoing placeholder:text-zinc-400"
         />
       </div>
     </div>

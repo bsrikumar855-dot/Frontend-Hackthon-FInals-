@@ -1,9 +1,9 @@
 "use client";
 
+import { Clock3 } from "lucide-react";
 import { ImpactTimelineCard } from "./ImpactTimelineCard";
 import { Heading } from "../ui/Heading";
 import { Text } from "../ui/Text";
-import { Skeleton } from "../ui/Skeleton";
 
 export interface ImpactTimelineProps {
   updates?: {
@@ -16,31 +16,23 @@ export interface ImpactTimelineProps {
 }
 
 export function ImpactTimeline({ updates = [], loading = false }: ImpactTimelineProps) {
-  // Loading state — show 3 skeleton cards
   if (loading) {
     return (
-      <div className="space-y-0">
-        {[0, 1, 2].map((i) => (
-          <ImpactTimelineCard key={i} loading isLast={i === 2} />
-        ))}
+      <div className="space-y-0" aria-label="Preparing verified impact updates">
+        {[0, 1, 2].map((i) => <ImpactTimelineCard key={i} loading isLast={i === 2} />)}
       </div>
     );
   }
 
-  // Empty state per spec — specific, empathetic copy
   if (updates.length === 0) {
     return (
-      <div className="py-20 text-center">
-        <div className="text-5xl mb-4 select-none" role="img" aria-label="Clock">
-          🕐
+      <div className="rounded-card border border-zinc-200/80 bg-surface px-6 py-16 text-center">
+        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full border border-zinc-200 bg-zinc-50 text-muted" aria-hidden="true">
+          <Clock3 className="h-6 w-6" />
         </div>
-        <Heading level={3} className="mb-2 text-text">
-          No Updates Yet
-        </Heading>
-        <Text muted>
-          Updates delayed — next check-in expected within 24 hours.
-          <br />
-          Follow this cause to receive notifications when new updates are posted.
+        <Heading level={3} className="mb-2 text-text">No updates yet</Heading>
+        <Text muted className="mx-auto max-w-md">
+          Updates are delayed. The next check-in is expected within 24 hours, and this space will show verified field progress when it arrives.
         </Text>
       </div>
     );
@@ -61,3 +53,4 @@ export function ImpactTimeline({ updates = [], loading = false }: ImpactTimeline
     </div>
   );
 }
+

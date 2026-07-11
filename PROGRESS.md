@@ -133,3 +133,117 @@ This is required before the app will compile. The following components import fr
 
 ## Ready for Prompt 4
 All four application pages are complete and composed entirely from existing components. Navigation is connected. Awaiting approval to proceed to Prompt 4 (Accessibility + Polish pass).
+
+---
+
+### 2026-07-11 - Prompt 4 (Complete UX Polish Pass)
+
+**UX Improvements**
+- Home now introduces Vidiyal with a premium mission hero, verified trust message, emergency statistics, primary urgent-relief CTA, and secondary browse CTA.
+- Crisis feed now has clearer hierarchy, calmer filter/search controls, stable loading skeletons, stronger empty-state copy, and denser but readable campaign cards.
+- Crisis detail now leads with quick facts, crisis summary, verified partner proof, funding progress, fund allocation, donation CTA, and impact CTA in a clear trust-first order.
+- Donate flow is UPI-first and more familiar to Indian users: amount feedback, mobile/UPI details, faster confirmation, focused retry state, and clearer receipt-to-impact transition.
+- Impact page now acts as the emotional payoff: stronger story hero, statistics, field timeline, milestones, before/after section, and repeat-support CTA.
+- Broken encoded icon text was replaced with lucide icons or plain labels across the experience.
+
+**Files Modified**
+- `app/page.tsx`
+- `app/crisis/[id]/page.tsx`
+- `app/crisis/[id]/donate/page.tsx`
+- `app/crisis/[id]/impact/page.tsx`
+- `components/crisis/CrisisCard.tsx`
+- `components/crisis/StatisticCard.tsx`
+- `components/crisis/TrustPanel.tsx`
+- `components/crisis/UrgencyBadge.tsx`
+- `components/crisis/VerifiedOrganization.tsx`
+- `components/donate/DonationAmountSelector.tsx`
+- `components/donate/DonationProgress.tsx`
+- `components/donate/DonationReceipt.tsx`
+- `components/donate/PaymentMethodCard.tsx`
+- `components/impact/ImpactTimeline.tsx`
+- `components/impact/MilestoneCard.tsx`
+
+**Navigation Improvements**
+- Home primary CTA routes to the top urgent crisis detail.
+- Home secondary CTA scrolls to the verified crisis feed.
+- Crisis detail routes clearly to Donate and Impact.
+- Donate receipt routes directly to Impact updates.
+- Impact page routes back to Crisis detail and forward to Donate again.
+- Invalid nested interactive markup was removed from the receipt CTA.
+
+**Accessibility Improvements**
+- Added clearer ARIA labels for urgency badges, payment methods, search, loading groups, and donation progress.
+- Improved keyboard focus visibility on inputs, filters, links, and retry states.
+- Error state in Donate receives focus when payment fails.
+- Replaced decorative broken emoji text with accessible lucide icons or hidden decorative icons.
+- Stabilized skeleton/card dimensions to reduce layout shift.
+- Improved heading hierarchy across Home, Detail, Donate, and Impact.
+
+**Responsive Review**
+- 375px: single-column layouts, full-width CTAs, wrapped filters, no intentional horizontal overflow.
+- 768px: two-column feed cards and comfortable form spacing.
+- 1024px: detail/impact sidebars become sticky and remain scannable.
+- 1440px: hero/feed/detail layouts retain constrained content width and balanced whitespace.
+
+**Known Issues**
+1. Payment remains a mock flow with a simulated random failure; no real payment gateway is connected by design.
+2. Impact images are optional in mock data, so before/after placeholders are used when no image URL exists.
+3. Browser-based visual regression testing was not added; responsive review was performed through code/layout inspection and build verification.
+
+**Build Verification**
+- `npm run build` passes with no warnings.
+
+## Ready for Prompt 5
+Prompt 4 polish is complete. The full journey now reads as: Understand -> Trust -> Act -> See Impact.
+
+---
+
+### 2026-07-11 - Prompt 5 (Premium Visual Polish)
+
+**Visual Improvements**
+- Refined shared `Card` elevation with softer layered shadows, lighter borders, and a subtle lift on hover.
+- Refined `Button` treatments with more premium shadows, calmer tactile hover scale, and stronger focus consistency.
+- Fixed the Vidiyal Tamil wordmark rendering in Navbar and Footer using JSX entities, then polished shell copy and header trust signal.
+- Home hero received stronger visual rhythm, corrected section spacing, more premium CTA styling, and calmer mission copy.
+- Crisis Detail received subtler panel styling, stronger CTA hierarchy, warmer trust copy, and improved section naming.
+- Donate flow received softer trust-panel styling, more reassuring donor copy, and clearer step language.
+- Impact page received a more editorial hero, gentler storytelling copy, stronger repeat-support card styling, and improved milestone rhythm.
+- Funding progress now uses a restrained ongoing-to-trust gradient and better assistive labeling.
+- Before/After placeholders now feel intentional rather than empty, with improved spacing and a directional cue.
+
+**Motion Improvements**
+- Added a single `.fade-up-soft` utility for subtle hero/content entrance.
+- Reduced button hover scale from 1.02 to 1.015 for a quieter premium feel.
+- Timeline reveal motion was tightened from 20px to 16px travel with a shorter 0.45s duration.
+- Skeleton shimmer was softened and marked decorative where appropriate.
+- Existing reduced-motion override continues to minimize animations for users who prefer less motion.
+
+**Copy Improvements**
+- Replaced transactional phrasing with calmer, hope-forward language across Home, Donate, Receipt, and Impact.
+- Loading labels now use "Preparing verified..." language instead of generic loading copy.
+- Donation failure copy now reassures users that no amount was deducted in the demo and that retry is safe.
+- Receipt copy now emphasizes that support is already part of the response and points naturally to impact updates.
+- Impact page copy now frames updates as proof of care rather than a progress dashboard.
+
+**Files Modified**
+- `styles/globals.css`
+- `app/page.tsx`
+- `app/crisis/[id]/page.tsx`
+- `app/crisis/[id]/donate/page.tsx`
+- `app/crisis/[id]/impact/page.tsx`
+- `components/layout/Navbar.tsx`
+- `components/layout/Footer.tsx`
+- `components/ui/Card.tsx`
+- `components/ui/Button.tsx`
+- `components/ui/Skeleton.tsx`
+- `components/crisis/FundProgress.tsx`
+- `components/donate/DonationReceipt.tsx`
+- `components/impact/ImpactTimeline.tsx`
+- `components/impact/ImpactTimelineCard.tsx`
+- `components/impact/BeforeAfterCard.tsx`
+
+**Build Verification**
+- `npm run build` passes with no warnings.
+
+## Ready for Prompt 6
+The visual polish pass is complete. The app now feels more cohesive, calmer, and more premium without adding features, dependencies, or architecture changes.
