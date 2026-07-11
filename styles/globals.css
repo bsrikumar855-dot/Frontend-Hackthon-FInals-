@@ -1,0 +1,68 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /* Font rendering and scroll behavior defaults */
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+    background-color: #FAFAFA; /* bg color token */
+    color: #18181B; /* text color token */
+  }
+
+  /* Standard focus ring defaults for keyboard-accessible elements */
+  *:focus-visible {
+    outline: none;
+    @apply ring-2 ring-ongoing ring-offset-2 ring-offset-bg;
+  }
+
+  /* Custom input reset to guarantee clean typing borders */
+  input, textarea, select {
+    @apply bg-transparent border border-zinc-200 rounded-lg py-2 px-3 focus-visible:border-ongoing;
+  }
+
+  /* Accessible selections */
+  ::selection {
+    @apply bg-ongoing/10 text-ongoing;
+  }
+
+  /* Image lazy loading performance container adjustments */
+  img {
+    content-visibility: auto;
+  }
+}
+
+/* Custom scrollbars for clean, modern aesthetics */
+@layer utilities {
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply bg-zinc-200 rounded-full hover:bg-zinc-300 transition-colors;
+  }
+}
+
+/* Universal reduced-motion overrides */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+  
+  *,
+  ::before,
+  ::after {
+    animation-delay: -1ms !important;
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    background-attachment: initial !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+  }
+}
